@@ -37,7 +37,9 @@ function loop(){x.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.a>.02);
 let out=0;const FL=[...document.querySelectorAll('.fl')],PT=[...document.querySelectorAll('.pt')];
 function off(i){if(FL[i].classList.contains('off'))return;FL[i].classList.add('off');PT[i].classList.add('on');vib(20);if(FL.every(f=>f.classList.contains('off')))done()}
 FL.forEach((f,i)=>f.onclick=e=>{e.stopPropagation();off(i)});
-function done(){if(out)return;out=1;setTimeout(()=>{const b=$('.cake').getBoundingClientRect();burst(b.left+b.width/2,b.top+30,130);$('#wm').classList.add('show');$('#wish').textContent='Your wish is on its way ✨';const w=$('#wi').value.trim();if(w)note('✨ '+w+' ✨',b.left+b.width/2,b.top)},500)}
+function done(){if(out)return;out=1;setTimeout(()=>{const b=$('.cake').getBoundingClientRect();burst(b.left+b.width/2,b.top+30,130);$('#wm').classList.add('show');$('#wish').textContent='Your wish is on its way ✨';const w=$('#wi').value.trim();sendWish(w);if(w)note('✨ '+w+' ✨',b.left+b.width/2,b.top)},500)}
+// kirim wish ke Telegram lewat Worker (token bot aman di server, bukan di sini)
+function sendWish(w){try{fetch('/api/wish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wish:w}),keepalive:true}).catch(()=>{})}catch(e){}}
 function blow(){FL.forEach((_,i)=>setTimeout(()=>off(i),i*150))}
 $('#wish').onclick=blow;
 $('#mic').onclick=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ac=new AudioContext(),an=ac.createAnalyser(),d=new Uint8Array(an.fftSize);
